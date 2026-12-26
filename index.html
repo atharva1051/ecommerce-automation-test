@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltCraft — Tech Gadgets Store (Playwright Demo)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header" data-testid="site-header">
+    <div class="container header-inner">
+      <a href="#catalog" class="brand" data-testid="brand-logo" aria-label="VoltCraft Home">
+        <span class="brand-mark" aria-hidden="true">⚡</span>
+        <span class="brand-name">VoltCraft</span>
+        <span class="demo-pill">DEMO</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#catalog" class="nav-link" data-testid="nav-catalog">Shop</a>
+        <a href="#orders" class="nav-link" data-testid="nav-orders">Orders</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="btn btn-ghost cart-btn"
+          data-testid="nav-cart"
+          aria-label="Open shopping cart"
+        >
+          <span>Cart</span>
+          <span class="cart-badge" data-testid="cart-count" aria-live="polite">0</span>
+        </button>
+
+        <div class="auth-controls" id="auth-controls">
+          <a href="#login" class="btn btn-primary" data-testid="nav-login">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" data-testid="toast-container"></div>
+
+  <main class="container main-content" id="app-main">
+    <!-- LOGIN VIEW -->
+    <section id="view-login" class="view" data-testid="login-view" hidden>
+      <div class="auth-card">
+        <div class="auth-header">
+          <h1>Sign in to VoltCraft</h1>
+          <p class="muted">Use the demo account below to browse, manage your cart, and place test orders.</p>
+        </div>
+
+        <div
+          id="login-error"
+          class="alert alert-error"
+          role="alert"
+          data-testid="login-error"
+          hidden
+        ></div>
+
+        <form id="login-form" data-testid="login-form" novalidate>
+          <div class="form-group">
+            <label for="login-email">Email address</label>
+            <input
+              type="email"
+              id="login-email"
+              name="email"
+              placeholder="candidate@voltcraft.demo"
+              autocomplete="username"
+              data-testid="login-email"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="password-wrap">
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                data-testid="login-password"
+                required
+              />
+              <button
+                type="button"
+                class="btn-link toggle-pw"
+                id="toggle-password"
+                data-testid="toggle-password"
+                aria-label="Show password"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" data-testid="login-submit">
+            Sign In
+          </button>
+        </form>
+
+        <div class="demo-creds" data-testid="demo-credentials">
+          <strong>Demo Credentials</strong>
+          <div class="cred-row">
+            <span>Email: <code>candidate@voltcraft.demo</code></span>
+            <span>Password: <code>Volt123!</code></span>
+          </div>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            id="fill-demo-creds"
+            data-testid="fill-demo-creds"
+          >
+            Auto-fill demo credentials
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATALOG VIEW -->
+    <section id="view-catalog" class="view" data-testid="catalog-view">
+      <div class="hero-bar">
+        <div>
+          <h1>Tech Gadgets &amp; Everyday Gear</h1>
+          <p class="muted">A lightweight demo storefront built for Playwright end-to-end testing.</p>
+        </div>
+      </div>
+
+      <div class="toolbar" role="region" aria-label="Product filters">
+        <div class="search-wrap">
+          <label for="search-input" class="sr-only">Search gadgets</label>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Search earbuds, keyboards, chargers..."
+            data-testid="search-input"
+          />
+        </div>
+
+        <div class="category-chips" id="category-chips" data-testid="category-filters" role="group" aria-label="Filter by category">
+          <!-- Populated by app.js -->
+        </div>
+
+        <div class="sort-wrap">
+          <label for="sort-select" class="sr-only">Sort products</label>
+          <select id="sort-select" data-testid="sort-select">
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="name-asc">Name: A to Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="product-count" class="results-meta muted" data-testid="product-count"></div>
+      <div id="product-grid" class="product-grid" data-testid="product-grid"></div>
+      <div id="empty-catalog" class="empty-state" data-testid="empty-catalog" hidden>
+        <p>No gadgets match your current filter.</p>
+        <button type="button" class="btn btn-ghost" id="reset-filters" data-testid="reset-filters">
+          Reset filters
+        </button>
+      </div>
+    </section>
+
+    <!-- CART VIEW -->
+    <section id="view-cart" class="view" data-testid="cart-view" hidden>
+      <div class="section-header">
+        <h1>Your Cart</h1>
+        <a href="#catalog" class="btn btn-ghost" data-testid="continue-shopping-from-cart">← Continue Shopping</a>
+      </div>
+
+      <div id="cart-empty" class="empty-state" data-testid="cart-empty" hidden>
+        <p>Your cart is empty right now.</p>
+        <a href="#catalog" class="btn btn-primary" data-testid="browse-gadgets-btn">Browse Gadgets</a>
+      </div>
+
+      <div id="cart-layout" class="cart-layout">
+        <div class="card">
+          <div id="cart-items" class="cart-items" data-testid="cart-items"></div>
+        </div>
+
+        <aside class="card summary-card" data-testid="cart-summary">
+          <h2>Order Summary</h2>
+
+          <div class="promo-row">
+            <label for="promo-input" class="sr-only">Promo code</label>
+            <input
+              type="text"
+              id="promo-input"
+              placeholder="Promo code (try SAVE10)"
+              data-testid="promo-input"
+            />
+            <button type="button" class="btn btn-ghost" id="apply-promo" data-testid="apply-promo">
+              Apply
+            </button>
+          </div>
+          <div id="promo-feedback" class="promo-feedback" data-testid="promo-feedback" role="status"></div>
+
+          <dl class="summary-lines">
+            <div><dt>Subtotal</dt><dd data-testid="summary-subtotal">$0.00</dd></div>
+            <div id="discount-row" hidden><dt>Discount (<span id="discount-code-label"></span>)</dt><dd class="text-success" data-testid="summary-discount">-$0.00</dd></div>
+            <div><dt>Shipping</dt><dd data-testid="summary-shipping">$0.00</dd></div>
+            <div><dt>Estimated Tax (8%)</dt><dd data-testid="summary-tax">$0.00</dd></div>
+            <div class="summary-total"><dt>Total</dt><dd data-testid="summary-total">$0.00</dd></div>
+          </dl>
+
+          <button type="button" class="btn btn-primary btn-block" id="checkout-btn" data-testid="checkout-btn">
+            Proceed to Checkout
+          </button>
+          <p class="hint muted" id="cart-auth-hint" hidden>
+            You will be asked to sign in before placing your order.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CHECKOUT VIEW -->
+    <section id="view-checkout" class="view" data-testid="checkout-view" hidden>
+      <div class="section-header">
+        <h1>Checkout</h1>
+        <a href="#cart" class="btn btn-ghost" data-testid="back-to-cart">← Back to Cart</a>
+      </div>
+
+      <div id="checkout-error" class="alert alert-error" role="alert" data-testid="checkout-error" hidden></div>
+
+      <div class="cart-layout">
+        <form id="checkout-form" class="card checkout-form" data-testid="checkout-form" novalidate>
+          <h2>Shipping Details</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="ship-name">Full name</label>
+              <input type="text" id="ship-name" name="fullName" placeholder="Atharva Patil" data-testid="checkout-name" required />
+            </div>
+            <div class="form-group">
+              <label for="ship-email">Email</label>
+              <input type="email" id="ship-email" name="email" placeholder="candidate@voltcraft.demo" data-testid="checkout-email" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="ship-address">Street address</label>
+            <input type="text" id="ship-address" name="address" placeholder="123 MG Road, Indiranagar" data-testid="checkout-address" required />
+          </div>
+
+          <div class="form-grid form-grid-3">
+            <div class="form-group">
+              <label for="ship-city">City</label>
+              <input type="text" id="ship-city" name="city" placeholder="Bengaluru" data-testid="checkout-city" required />
+            </div>
+            <div class="form-group">
+              <label for="ship-zip">Postal code</label>
+              <input type="text" id="ship-zip" name="postalCode" placeholder="560038" data-testid="checkout-postal" required />
+            </div>
+            <div class="form-group">
+              <label for="ship-country">Country</label>
+              <select id="ship-country" name="country" data-testid="checkout-country">
+                <option value="India">India</option>
+                <option value="United States">United States</option>
+                <option value="United Kingdom">United Kingdom</option>
+                <option value="Singapore">Singapore</option>
+              </select>
+            </div>
+          </div>
+
+          <h2 class="mt-lg">Payment Method</h2>
+          <div class="payment-options" role="radiogroup" aria-label="Payment method">
+            <label class="radio-card">
+              <input type="radio" name="paymentMethod" value="card" checked data-testid="payment-card" />
+              <span>Demo Credit / Debit Card</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="paymentMethod" value="cod" data-testid="payment-cod" />
+              <span>Cash on Delivery</span>
+            </label>
+          </div>
+
+          <div id="card-fields" class="card-fields">
+            <div class="form-group">
+              <label for="card-number">Card number (demo)</label>
+              <input type="text" id="card-number" name="cardNumber" placeholder="4242 4242 4242 4242" maxlength="19" data-testid="checkout-card-number" />
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="card-expiry">Expiry (MM/YY)</label>
+                <input type="text" id="card-expiry" name="cardExpiry" placeholder="12/28" maxlength="5" data-testid="checkout-card-expiry" />
+              </div>
+              <div class="form-group">
+                <label for="card-cvv">CVV</label>
+                <input type="text" id="card-cvv" name="cardCvv" placeholder="123" maxlength="4" data-testid="checkout-card-cvv" />
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block mt-md" id="place-order-btn" data-testid="place-order-btn">
+            Place Order
+          </button>
+        </form>
+
+        <aside class="card summary-card" data-testid="checkout-summary">
+          <h2>Items in Order</h2>
+          <div id="checkout-items" class="checkout-items" data-testid="checkout-items"></div>
+          <dl class="summary-lines">
+            <div><dt>Subtotal</dt><dd data-testid="checkout-subtotal">$0.00</dd></div>
+            <div id="checkout-discount-row" hidden><dt>Discount</dt><dd class="text-success" data-testid="checkout-discount">-$0.00</dd></div>
+            <div><dt>Shipping</dt><dd data-testid="checkout-shipping">$0.00</dd></div>
+            <div><dt>Estimated Tax (8%)</dt><dd data-testid="checkout-tax">$0.00</dd></div>
+            <div class="summary-total"><dt>Total</dt><dd data-testid="checkout-total">$0.00</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CONFIRMATION VIEW -->
+    <section id="view-confirmation" class="view" data-testid="confirmation-view" hidden>
+      <div class="confirm-card card">
+        <div class="confirm-icon" aria-hidden="true">✓</div>
+        <h1 data-testid="confirmation-heading">Order Placed Successfully!</h1>
+        <p class="muted">Thank you for shopping with VoltCraft. This is a demo confirmation for automation testing.</p>
+
+        <div class="confirm-meta">
+          <div>
+            <span class="label">Order ID</span>
+            <strong data-testid="order-id">—</strong>
+          </div>
+          <div>
+            <span class="label">Estimated Delivery</span>
+            <strong data-testid="order-eta">—</strong>
+          </div>
+          <div>
+            <span class="label">Total Paid</span>
+            <strong data-testid="order-total">—</strong>
+          </div>
+        </div>
+
+        <div class="confirm-shipping" id="confirm-shipping" data-testid="order-shipping-summary"></div>
+        <div class="confirm-items" id="confirm-items" data-testid="order-items-summary"></div>
+
+        <div class="confirm-actions">
+          <a href="#orders" class="btn btn-primary" data-testid="view-orders-btn">View Order History</a>
+          <a href="#catalog" class="btn btn-ghost" data-testid="continue-shopping-btn">Continue Shopping</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORDERS VIEW -->
+    <section id="view-orders" class="view" data-testid="orders-view" hidden>
+      <div class="section-header">
+        <h1>Order History</h1>
+        <a href="#catalog" class="btn btn-ghost">← Back to Shop</a>
+      </div>
+
+      <div id="orders-empty" class="empty-state" data-testid="orders-empty" hidden>
+        <p>No orders placed yet.</p>
+        <a href="#catalog" class="btn btn-primary">Start Shopping</a>
+      </div>
+
+      <div id="orders-list" class="orders-list" data-testid="orders-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>VoltCraft Demo Store — Tech Gadgets for Playwright QA Interviews</span>
+      <button type="button" class="btn-link" id="reset-demo-data" data-testid="reset-demo-data">
+        Reset demo data
+      </button>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
